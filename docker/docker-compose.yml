@@ -1,0 +1,43 @@
+services:
+  shopos-app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: shopos-core
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - SHOPOS_TIMEZONE=Asia/Kolkata
+      - SHOPOS_CURRENCY=INR
+    volumes:
+      - shopos_data:/app/backend/data
+    networks:
+      - shopos_network
+
+  # Optional PostgreSQL instance for cloud multi-tenant persistence
+  shopos-postgres:
+    image: postgres:16-alpine
+    container_name: shopos-postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=shopos_cloud
+      - POSTGRES_USER=shopos_user
+      - POSTGRES_PASSWORD=shopos_secure_password
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../backend/src/database/postgres_schema.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - shopos_network
+
+volumes:
+  shopos_data:
+  pg_data:
+
+networks:
+  shopos_network:
+    driver: bridge

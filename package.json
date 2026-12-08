@@ -1,0 +1,25 @@
+{
+  "name": "shopos",
+  "version": "1.0.0",
+  "description": "SHOPOS — Complete Smart Retail Operating System for Indian SMB Retailers",
+  "main": "backend/src/server.js",
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "seed": "node backend/src/database/seed.js",
+    "test": "node --test backend/tests/shopos_rules.test.js backend/tests/api_endpoints.test.js",
+    "test:rules": "node --test backend/tests/shopos_rules.test.js",
+    "test:api": "node --test backend/tests/api_endpoints.test.js"
+  },
+  "keywords": [
+    "pos",
+    "retail",
+    "kirana",
+    "gst-invoicing",
+    "smartbuy",
+    "cashvault",
+    "inventory-management",
+    "india"
+  ],
+  "author": "SHOPOS Engineering Team",
+  "license": "UNLICENSED"
+}

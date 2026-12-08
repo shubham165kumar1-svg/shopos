@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHOPOS — Smart Retail Operating System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">S</div>
+        <div>
+          <div class="brand-title">SHOPOS</div>
+          <div class="brand-tagline">Smart Retail OS</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-title" data-i18n="navCore">DAILY OPERATIONS</div>
+        <a class="nav-item active" data-view="counter">
+          <span>🛒</span> <span data-i18n="navCounter">Counter (POS)</span>
+          <span class="hotkey">F2</span>
+        </a>
+        <a class="nav-item" data-view="inventory">
+          <span>📦</span> <span data-i18n="navInventory">Inventory</span>
+        </a>
+        <a class="nav-item" data-view="cashvault">
+          <span>💵</span> <span data-i18n="navCashVault">CashVault</span>
+        </a>
+
+        <div class="nav-section-title" data-i18n="navProcurement">PROCUREMENT & SUPPLY</div>
+        <a class="nav-item" data-view="smartbuy">
+          <span>⚡</span> <span data-i18n="navSmartBuy">SmartBuy</span>
+        </a>
+        <a class="nav-item" data-view="supplier">
+          <span>🚚</span> <span data-i18n="navSuppliers">Supplier Network</span>
+        </a>
+        <a class="nav-item" data-view="stocktruth">
+          <span>🔍</span> <span data-i18n="navStockTruth">StockTruth</span>
+        </a>
+
+        <div class="nav-section-title" data-i18n="navFinance">FINANCE & INTELLIGENCE</div>
+        <a class="nav-item" data-view="overview">
+          <span>📊</span> <span data-i18n="navOverview">Shop Health</span>
+        </a>
+        <a class="nav-item" data-view="profit">
+          <span>🛡️</span> <span data-i18n="navProfit">Profit Protector</span>
+        </a>
+        <a class="nav-item" data-view="actioncentre">
+          <span>🔔</span> <span data-i18n="navActionCentre">Action Centre</span>
+          <span class="nav-badge" id="actionBadge">2</span>
+        </a>
+        <a class="nav-item" data-view="customers">
+          <span>👥</span> <span data-i18n="navCustomers">Customer Connect</span>
+        </a>
+        <a class="nav-item" data-view="intelligence">
+          <span>📈</span> <span data-i18n="navIntelligence">Forecasts & Missed</span>
+        </a>
+
+        <div class="nav-section-title" data-i18n="navInnovations">INNOVATIONS</div>
+        <a class="nav-item" data-view="creditledger">
+          <span>📒</span> <span data-i18n="navKhata">Smart Khata Ledger</span>
+        </a>
+        <a class="nav-item" data-view="expiryrescue">
+          <span>⏰</span> <span data-i18n="navExpiry">Expiry Rescue</span>
+        </a>
+        <a class="nav-item" data-view="simulator">
+          <span>🧪</span> <span data-i18n="navSimulator">Shop Simulator</span>
+        </a>
+        <a class="nav-item" data-view="multistore">
+          <span>🏬</span> <span data-i18n="navMultiStore">Multi-Store Control</span>
+        </a>
+        <a class="nav-item" data-view="switchcare">
+          <span>🔄</span> <span data-i18n="navSwitchCare">SwitchCare Migration</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="store-meta">
+          <div class="store-name" id="currentStoreName">Shree Ganesh Kirana & Superstore (HQ)</div>
+          <span class="store-tag" id="currentStoreTag">STR-001 • Delhi (07)</span>
+          <span class="store-tag" style="background:#e0f2fe; color:#0284c7; font-weight:600;" id="userBadge">Role: OWNER</span>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="btnCopilot" style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color:#86efac; color:#15803d;">
+            <span>🎙️</span> <span data-i18n="btnVoiceCopilot">Voice Copilot</span>
+          </button>
+          <div class="lang-toggle">
+            <button class="lang-btn active" id="langEn">EN</button>
+            <button class="lang-btn" id="langHi">हिन्दी</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <main class="content-body" id="mainContainer">
+        <!-- Views will be dynamically rendered here by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Voice Copilot Modal -->
+  <div class="modal-overlay" id="copilotModal">
+    <div class="modal-box" style="max-width: 620px;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:white;">
+        <div class="modal-title" style="display:flex; align-items:center; gap:0.5rem;">
+          <span>🎙️</span> <span data-i18n="copilotModalTitle">SHOPOS Voice Business Copilot</span>
+        </div>
+        <button class="btn btn-outline" id="closeCopilotBtn" style="color:white; border-color:rgba(255,255,255,0.4); background:transparent; padding:0.25rem 0.5rem;">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:1rem;">
+        <div style="font-size:0.85rem; color:var(--text-muted);" data-i18n="copilotHint">
+          Speak or type in Hindi, Hinglish, or English. All answers are grounded strictly in your verified database.
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-outline sample-query" data-q="Aaj kitni sale hui?">"Aaj kitni sale hui?"</button>
+          <button class="btn btn-outline sample-query" data-q="Sabse profitable product kaunsa hai?">"Sabse profitable product?"</button>
+          <button class="btn btn-outline sample-query" data-q="Kal kya order karna chahiye?">"Kal kya order karna chahiye?"</button>
+          <button class="btn btn-outline sample-query" data-q="Kitne suppliers ka payment pending hai?">"Pending supplier payment?"</button>
+          <button class="btn btn-outline sample-query" data-q="Kaunse products ka stock kam hai?">"Kaunse products ka stock kam hai?"</button>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <input type="text" id="copilotInput" class="pos-input" placeholder="Type or click Speak button..." />
+          <button class="btn btn-primary" id="copilotSubmitBtn">Ask</button>
+          <button class="btn btn-success" id="copilotMicBtn">🎤 Speak</button>
+        </div>
+        <div id="copilotResponseArea" style="min-height:120px; background:var(--bg-surface-alt); border-radius:var(--radius-sm); padding:1rem; border:1px solid var(--border-color); font-size:0.95rem;">
+          <div style="color:var(--text-muted); font-style:italic;">Responses will appear here...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout / Payment Modal -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="checkoutModalTitle">Complete Sale Checkout</div>
+        <button class="btn btn-outline" id="closeCheckoutBtn" style="padding:0.2rem 0.5rem;">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:1rem;">
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:1rem; border-radius:var(--radius-sm); text-align:center;">
+          <div style="font-size:0.85rem; color:#166534;" data-i18n="payableAmount">Total Payable Amount</div>
+          <div style="font-size:2rem; font-weight:800; color:#15803d;" id="checkoutTotalDisplay">₹0.00</div>
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted);" data-i18n="selectPaymentMethod">Payment Mode</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.35rem;">
+            <button class="btn btn-primary pay-mode-btn" data-mode="CASH">💵 Cash (F4)</button>
+            <button class="btn btn-outline pay-mode-btn" data-mode="UPI">📱 UPI QR (F8)</button>
+            <button class="btn btn-outline pay-mode-btn" data-mode="CARD">💳 Card</button>
+            <button class="btn btn-outline pay-mode-btn" data-mode="CREDIT_KHATA">📒 Khata (Credit)</button>
+          </div>
+        </div>
+        <div id="upiReconcileNotice" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; padding:0.75rem; border-radius:var(--radius-sm); font-size:0.8rem; color:#1e40af;">
+          <strong>Rule 1 Compliance:</strong> UPI QR display is not treated as proof of payment. Enter bank confirmation UTR or reference ID to reconcile.
+          <input type="text" id="upiUtrInput" class="pos-input" placeholder="Bank UPI UTR / Reference ID" style="margin-top:0.5rem;" />
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted);" data-i18n="customerOptional">Customer (Optional for loyalty/Khata)</label>
+          <select id="checkoutCustomerSelect" class="pos-input" style="width:100%; margin-top:0.25rem;">
+            <option value="">Walk-in Customer (नकद ग्राहक)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelCheckoutBtn" data-i18n="btnCancel">Cancel</button>
+        <button class="btn btn-success" id="confirmCheckoutBtn" data-i18n="btnConfirmPrint">Confirm & Print Bill (Enter)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

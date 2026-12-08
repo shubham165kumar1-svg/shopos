@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SHOPOS — Complete Interactive Prototype</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --background: #f8fafc;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 px-4 py-2.5 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="bg-gradient-to-br from-sky-600 to-sky-800 text-white font-extrabold text-lg px-2.5 py-1 rounded-md shadow-sm">
+        S
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-base tracking-tight text-slate-900">SHOPOS</span>
+          <span class="text-xs bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-full">v1.0 Live Prototype</span>
+        </div>
+        <div class="text-[11px] text-slate-500 font-medium">Shree Ganesh Kirana & Superstore (HQ) • Delhi (07)</div>
+      </div>
+    </div>
+
+    <!-- Active Register & Language Switcher -->
+    <div class="flex items-center gap-3">
+      <button onclick="openRefillModal('p2')" class="hidden sm:flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-md shadow-sm transition">
+        <span>📦</span> <span>Refill Stock / माल भरें</span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-md text-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-emerald-800 font-medium">Drawer: <strong id="headerDrawerBal">₹2,500.00</strong></span>
+      </div>
+
+      <button id="btnVoiceModal" class="flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-md shadow-sm transition">
+        <span>🎙️</span>
+        <span id="voiceBtnText">Voice Copilot</span>
+      </button>
+
+      <div class="bg-slate-100 p-0.5 rounded-md flex border border-slate-200 text-xs font-bold">
+        <button id="btnEn" class="px-2 py-1 rounded bg-white text-sky-700 shadow-sm" onclick="setLang('en')">EN</button>
+        <button id="btnHi" class="px-2 py-1 rounded text-slate-500 hover:text-slate-900" onclick="setLang('hi')">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Module Sub-Navigation Bar -->
+  <nav class="bg-white border-b border-slate-200 px-4 flex gap-1 overflow-x-auto text-xs font-semibold text-slate-600 custom-scroll">
+    <button class="nav-tab py-2.5 px-3 border-b-2 border-sky-600 text-sky-700 flex items-center gap-1.5 whitespace-nowrap" onclick="switchTab('counter')">
+      <span>🛒</span> <span data-i18n="tCounter">Counter POS [F2]</span>
+    </button>
+    <button class="nav-tab py-2.5 px-3 border-b-2 border-transparent hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap" onclick="switchTab('smartbuy')">
+      <span>⚡</span> <span data-i18n="tSmartBuy">SmartBuy Wholesale (Refill Hub)</span>
+      <span id="navLowBadge" class="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">1 Low</span>
+    </button>
+    <button class="nav-tab py-2.5 px-3 border-b-2 border-transparent hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap" onclick="switchTab('cashvault')">
+      <span>💵</span> <span data-i18n="tCashVault">CashVault (Denominations)</span>
+    </button>
+    <button class="nav-tab py-2.5 px-3 border-b-2 border-transparent hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap" onclick="switchTab('profit')">
+      <span>🛡️</span> <span data-i18n="tProfit">Profit Protector</span>
+    </button>
+    <button class="nav-tab py-2.5 px-3 border-b-2 border-transparent hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap" onclick="switchTab('khata')">
+      <span>📒</span> <span data-i18n="tKhata">Smart Khata Ledger</span>
+    </button>
+    <button class="nav-tab py-2.5 px-3 border-b-2 border-transparent hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap" onclick="switchTab('simulator')">
+      <span>🧪</span> <span data-i18n="tSimulator">Shop Simulator</span>
+    </button>
+  </nav>
+
+  <!-- Refill Alert Banner (When any item is low) -->
+  <div id="refillAlertBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between text-xs text-amber-900">
+    <div class="flex items-center gap-2">
+      <span class="text-base">⚠️</span>
+      <span><strong>Low Stock Alert:</strong> <span id="bannerItemText">Fortune Sunlite Refined Oil 1L has only 4 units remaining (below reorder threshold 8).</span></span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="switchTab('smartbuy')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-2.5 py-1 rounded shadow-sm text-xs transition">
+        Refill via SmartBuy Wholesale →
+      </button>
+      <button onclick="openRefillModal('p2')" class="bg-white hover:bg-slate-100 border border-amber-400 text-amber-900 font-bold px-2.5 py-1 rounded text-xs transition">
+        ⚡ 1-Click Refill (+24)
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Viewports -->
+  <main class="flex-1 p-4 max-w-7xl mx-auto w-full">
+    <!-- ==================== 1. COUNTER POS ==================== -->
+    <div id="tab-counter" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Product Catalog & Search (7 Cols) -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm flex items-center gap-2">
+          <span class="text-slate-400 text-lg">🔍</span>
+          <input type="text" id="posSearch" placeholder="Scan barcode or type name (Amul, Fortune, Maggi, Tata Tea)... [F2]" 
+                 class="w-full text-sm outline-none font-medium placeholder-slate-400 bg-transparent" autofocus oninput="filterProducts()" />
+          <span class="text-[10px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">F2</span>
+        </div>
+
+        <!-- Product Cards Grid -->
+        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto max-h-[calc(100vh-250px)] custom-scroll pr-1">
+          <!-- Dynamically Injected -->
+        </div>
+      </div>
+
+      <!-- Live Cart & Billing Pane (5 Cols) -->
+      <div class="lg:col-span-5 bg-white rounded-lg border border-slate-200 shadow-sm flex flex-col justify-between max-h-[calc(100vh-170px)]">
+        <div>
+          <div class="px-4 py-3 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-lg">
+            <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+              <span>🛒</span> <span data-i18n="currentCart">Current Cart</span> (<span id="cartCount">0</span> items)
+            </div>
+            <button onclick="clearCart()" class="text-xs text-rose-600 hover:text-rose-800 font-semibold px-2 py-0.5 rounded hover:bg-rose-50 transition">
+              Clear [Esc]
+            </button>
+          </div>
+
+          <!-- Cart Line Items -->
+          <div id="cartItems" class="p-3 divide-y divide-slate-100 overflow-y-auto max-h-[280px] custom-scroll">
+            <div class="text-center py-10 text-slate-400 text-xs font-medium">Cart is empty. Click any item on the left to add.</div>
+          </div>
+        </div>
+
+        <!-- Summary & Actions -->
+        <div class="p-4 bg-slate-50 border-t border-slate-200 rounded-b-lg space-y-2">
+          <div class="flex justify-between text-xs text-slate-500 font-medium">
+            <span data-i18n="taxableValue">Taxable Value</span>
+            <span id="txtTaxable">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-xs text-slate-500 font-medium">
+            <span data-i18n="gstTotal">GST Total (CGST + SGST)</span>
+            <span id="txtGst">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-dashed border-slate-300 pt-2">
+            <span data-i18n="grandTotal">Grand Total</span>
+            <span id="txtGrandTotal" class="text-sky-700 text-xl font-black">₹0.00</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button onclick="checkout('CASH')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-md text-xs flex items-center justify-center gap-1 shadow-sm transition">
+              <span>💵</span> <span data-i18n="btnCash">Quick Cash (F4)</span>
+            </button>
+            <button onclick="checkout('UPI')" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-3 rounded-md text-xs flex items-center justify-center gap-1 shadow-sm transition">
+              <span>📱</span> <span data-i18n="btnUpi">UPI / Split (F8)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. SMARTBUY (WHOLESALE REFILL HUB) ==================== -->
+    <div id="tab-smartbuy" class="hidden max-w-5xl mx-auto space-y-4">
+      <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <span>⚡</span> <span>SmartBuy — Wholesale Procurement & Inventory Refill Engine</span>
+            </h3>
+            <p class="text-xs text-slate-500">Automated inventory-connected wholesale reorder suggestions. Compares landed costs across distributors and verifies deliveries via Goods Received Notes (GRN).</p>
+          </div>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded">Rule 3 & 4 Compliant</span>
+        </div>
+
+        <table class="w-full text-xs text-left border-collapse border border-slate-200 rounded">
+          <thead class="bg-slate-100 text-slate-700 font-bold">
+            <tr>
+              <th class="p-2.5 border-b">Product</th>
+              <th class="p-2.5 border-b">Current Stock</th>
+              <th class="p-2.5 border-b">Reorder Pt</th>
+              <th class="p-2.5 border-b">Best Wholesaler (Landed Rate)</th>
+              <th class="p-2.5 border-b">Suggested Refill Qty</th>
+              <th class="p-2.5 border-b">Refill Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-medium">
+            <tr id="rowOilSmartbuy" class="bg-rose-50/50">
+              <td class="p-2.5 font-bold text-slate-900">
+                <div>Fortune Sunlite Refined Oil 1L</div>
+                <div class="text-[10px] text-slate-400">Barcode: 8901499009876</div>
+              </td>
+              <td class="p-2.5 font-extrabold text-rose-600" id="tdOilStock">4 units (CRITICAL)</td>
+              <td class="p-2.5">18 units</td>
+              <td class="p-2.5">
+                <div class="font-bold text-slate-800">Vikas FMCG Wholesale Distributors</div>
+                <div class="text-emerald-700 font-semibold text-[11px]">Best Landed Cost: ₹124.00 / pack</div>
+              </td>
+              <td class="p-2.5 font-bold text-sky-700">24 packs (Case of 24)</td>
+              <td class="p-2.5">
+                <button onclick="startPoDeliveryFlow('p2', 'Fortune Sunlite Refined Oil 1L', 24, 124.00, 'Vikas FMCG Wholesale Distributors')" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-1.5 rounded text-xs shadow-sm flex items-center gap-1 transition">
+                  <span>🚚</span> <span>Refill via PO & GRN</span>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-bold text-slate-900">
+                <div>Tata Tea Gold 500g</div>
+                <div class="text-[10px] text-slate-400">Barcode: 8901058852331</div>
+              </td>
+              <td class="p-2.5 text-amber-600 font-bold" id="tdTeaStock">18 units (Safe)</td>
+              <td class="p-2.5">22 units</td>
+              <td class="p-2.5">
+                <div class="font-bold text-slate-800">National Retail Brands Direct</div>
+                <div class="text-emerald-700 font-semibold text-[11px]">Best Landed Cost: ₹274.00 / pack</div>
+              </td>
+              <td class="p-2.5 font-bold text-sky-700">20 packs (Master Carton)</td>
+              <td class="p-2.5">
+                <button onclick="startPoDeliveryFlow('p4', 'Tata Tea Gold 500g', 20, 274.00, 'National Retail Brands Direct')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 rounded text-xs shadow-sm flex items-center gap-1 transition">
+                  <span>🚚</span> <span>Refill via PO & GRN</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== 3. CASHVAULT ==================== -->
+    <div id="tab-cashvault" class="hidden max-w-4xl mx-auto space-y-4">
+      <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span>💵</span> <span data-i18n="cvTitle">CashVault — Denomination Audit (₹1 to ₹500)</span>
+        </h3>
+        <p class="text-xs text-slate-500 mt-1">Rule 6: Never silently modify denomination counts. Physical recounts and cash movements remain separate auditable records.</p>
+
+        <div class="grid grid-cols-3 gap-3 mt-4">
+          <div class="bg-slate-50 p-3 rounded border border-slate-200 text-center">
+            <div class="text-[11px] font-semibold text-slate-500">Opening Cash</div>
+            <div class="text-lg font-bold text-slate-900 mt-1">₹2,500.00</div>
+          </div>
+          <div class="bg-sky-50 p-3 rounded border border-sky-200 text-center">
+            <div class="text-[11px] font-semibold text-sky-700">Expected in Drawer</div>
+            <div id="cvExpectedBal" class="text-lg font-bold text-sky-800 mt-1">₹2,500.00</div>
+          </div>
+          <div class="bg-emerald-50 p-3 rounded border border-emerald-200 text-center">
+            <div class="text-[11px] font-semibold text-emerald-700">Physical Counted</div>
+            <div id="cvPhysicalBal" class="text-lg font-bold text-emerald-800 mt-1">₹2,500.00</div>
+          </div>
+        </div>
+
+        <!-- Denomination Counting Matrix -->
+        <div class="mt-4 border border-slate-200 rounded-md overflow-hidden">
+          <div class="bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 border-b border-slate-200">
+            Physical Note Denomination Count
+          </div>
+          <div class="grid grid-cols-3 gap-2 p-3 bg-white text-xs font-medium">
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-200">
+              <span class="w-12 font-bold text-slate-700">₹500</span> ×
+              <input type="number" id="d500" value="2" min="0" class="w-16 p-1 border rounded text-center font-bold" oninput="calcDenoms()" />
+              = <span id="tot500" class="ml-auto font-bold text-slate-800">₹1000</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-200">
+              <span class="w-12 font-bold text-slate-700">₹200</span> ×
+              <input type="number" id="d200" value="5" min="0" class="w-16 p-1 border rounded text-center font-bold" oninput="calcDenoms()" />
+              = <span id="tot200" class="ml-auto font-bold text-slate-800">₹1000</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-200">
+              <span class="w-12 font-bold text-slate-700">₹100</span> ×
+              <input type="number" id="d100" value="4" min="0" class="w-16 p-1 border rounded text-center font-bold" oninput="calcDenoms()" />
+              = <span id="tot100" class="ml-auto font-bold text-slate-800">₹400</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-200">
+              <span class="w-12 font-bold text-slate-700">₹50</span> ×
+              <input type="number" id="d50" value="2" min="0" class="w-16 p-1 border rounded text-center font-bold" oninput="calcDenoms()" />
+              = <span id="tot50" class="ml-auto font-bold text-slate-800">₹100</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-200">
+              <span class="w-12 font-bold text-slate-700">₹20</span> ×
+              <input type="number" id="d20" value="0" min="0" class="w-16 p-1 border rounded text-center font-bold" oninput="calcDenoms()" />
+              = <span id="tot20" class="ml-auto font-bold text-slate-800">₹0</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-200">
+              <span class="w-12 font-bold text-slate-700">₹10</span> ×
+              <input type="number" id="d10" value="0" min="0" class="w-16 p-1 border rounded text-center font-bold" oninput="calcDenoms()" />
+              = <span id="tot10" class="ml-auto font-bold text-slate-800">₹0</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex justify-between items-center text-xs">
+            <span class="font-bold text-slate-700">Variance (Difference): <span id="cvDiff" class="text-emerald-700 font-extrabold">₹0.00 (Balanced)</span></span>
+            <button onclick="alert('✅ Day-End Cash Register Reconciled and Audited!')" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-3 py-1.5 rounded text-xs transition">
+              Save Denomination Recount
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. PROFIT PROTECTOR ==================== -->
+    <div id="tab-profit" class="hidden max-w-5xl mx-auto space-y-4">
+      <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span>🛡️</span> <span>Profit Protector — True Retail Financial Analytics</span>
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Strict distinction between Revenue, Cost of Goods Sold (COGS), Gross Margin, and Net Profit.</p>
+
+        <div class="grid grid-cols-4 gap-3 mt-4">
+          <div class="p-3 bg-slate-50 rounded border border-slate-200">
+            <div class="text-[11px] font-semibold text-slate-500">Gross Sales Revenue</div>
+            <div class="text-lg font-black text-slate-900 mt-1">₹4,280.00</div>
+            <div class="text-[10px] text-slate-400">12 bills completed</div>
+          </div>
+          <div class="p-3 bg-amber-50 rounded border border-amber-200">
+            <div class="text-[11px] font-semibold text-amber-700">Cost of Goods (COGS)</div>
+            <div class="text-lg font-black text-amber-800 mt-1">₹3,410.00</div>
+            <div class="text-[10px] text-amber-600">Purchase snapshots</div>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded border border-emerald-200">
+            <div class="text-[11px] font-semibold text-emerald-700">Gross Profit (Margin)</div>
+            <div class="text-lg font-black text-emerald-800 mt-1">₹870.00</div>
+            <div class="text-[10px] text-emerald-600 font-bold">20.3% Gross Margin</div>
+          </div>
+          <div class="p-3 bg-sky-50 rounded border border-sky-200">
+            <div class="text-[11px] font-semibold text-sky-700">Net Profit</div>
+            <div class="text-lg font-black text-sky-800 mt-1">₹720.00</div>
+            <div class="text-[10px] text-sky-600">After ₹150 expenses</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. SMART KHATA LEDGER ==================== -->
+    <div id="tab-khata" class="hidden max-w-4xl mx-auto space-y-4">
+      <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span>📒</span> <span>Smart Khata Credit Ledger</span>
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Digital record-keeping for customer credit receivables and wholesaler payables.</p>
+
+        <div class="mt-4 border border-slate-200 rounded divide-y divide-slate-100 text-xs" id="khataList">
+          <div class="p-3 flex justify-between items-center bg-slate-50 font-bold">
+            <span>Customer / Supplier</span>
+            <span>Balance Due</span>
+            <span>Action</span>
+          </div>
+          <div class="p-3 flex justify-between items-center">
+            <div>
+              <div class="font-bold text-slate-900">Smt. Sunita Devi (Customer Khata)</div>
+              <div class="text-slate-500 text-[11px]">Due Date: Nov 25, 2026 • Monthly Groceries</div>
+            </div>
+            <div class="font-black text-rose-600 text-sm">₹450.00 Receivable</div>
+            <button onclick="alert('✅ Recorded ₹450 settlement payment from Sunita Devi.')" class="bg-emerald-600 text-white font-semibold px-2.5 py-1 rounded text-xs hover:bg-emerald-700">
+              Settle Payment
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. SHOP SIMULATOR ==================== -->
+    <div id="tab-simulator" class="hidden max-w-4xl mx-auto space-y-4">
+      <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-4">
+        <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span>🧪</span> <span>Shop Simulator — What-If Financial Outcome Testing</span>
+        </h3>
+        <p class="text-xs text-slate-500">Test hypothetical selling price changes and purchase cost inflation to see projected margins before committing real changes.</p>
+
+        <div class="bg-slate-50 p-4 rounded-md border border-slate-200 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Selling Price Change:</span>
+              <span id="txtSimPrice" class="text-sky-700">+5%</span>
+            </div>
+            <input type="range" min="-15" max="20" value="5" step="1" class="w-full accent-sky-600" oninput="updateSim()" id="simRangePrice" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div class="bg-white p-3 rounded border text-center">
+              <div class="text-slate-500 text-[11px]">Projected Revenue</div>
+              <div id="simRev" class="text-base font-extrabold text-slate-900 mt-1">₹4,360.00</div>
+            </div>
+            <div class="bg-white p-3 rounded border text-center">
+              <div class="text-slate-500 text-[11px]">Projected Gross Profit</div>
+              <div id="simGp" class="text-base font-extrabold text-emerald-700 mt-1">₹950.00</div>
+            </div>
+            <div class="bg-white p-3 rounded border text-center">
+              <div class="text-slate-500 text-[11px]">Profit Delta</div>
+              <div id="simDelta" class="text-base font-extrabold text-emerald-600 mt-1">+₹80.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- GRN Goods Received Restocking Modal (SmartBuy Refill Flow) -->
+  <div id="grnModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+      <div class="bg-gradient-to-r from-emerald-600 to-emerald-800 text-white px-4 py-3 flex justify-between items-center">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <span>🚚</span> <span>Wholesaler Delivery Verification (GRN Restock)</span>
+        </div>
+        <button onclick="closeGrnModal()" class="text-white/80 hover:text-white font-bold text-lg">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs">
+        <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded text-emerald-900">
+          <div class="font-bold text-[13px] flex items-center justify-between">
+            <span id="grnSupplierName">Vikas FMCG Wholesale Distributors</span>
+            <span class="text-[11px] bg-emerald-200 px-1.5 py-0.5 rounded font-mono">Invoice #WH-9921</span>
+          </div>
+          <div class="text-emerald-700 text-[11px] mt-0.5">PO Ref: <span id="grnPoNum" class="font-mono">PO-SUP001-20261118-001</span></div>
+        </div>
+
+        <div class="border border-slate-200 rounded p-3 space-y-2 bg-slate-50">
+          <div class="flex justify-between font-bold text-slate-800">
+            <span id="grnProdName">Fortune Sunlite Refined Oil 1L</span>
+            <span id="grnQtyDelivered" class="text-sky-700 font-extrabold">24 units delivered</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-slate-600">
+            <div>Wholesale Unit Rate: <strong id="grnUnitRate">₹124.00</strong></div>
+            <div>Total GRN Payable: <strong id="grnTotalPayable" class="text-slate-900">₹2,976.00</strong></div>
+            <div>Damaged / Defect: <strong class="text-emerald-600">0 units</strong></div>
+            <div>Accepted Stock: <strong class="text-emerald-700 font-black" id="grnAcceptedQty">+24 units</strong></div>
+          </div>
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-200">
+            Batch Generated: <span class="font-mono font-bold text-slate-700">BCH-20261118-91</span> • Expiry: <strong>2027-12-31</strong>
+          </div>
+        </div>
+
+        <div class="bg-sky-50 border border-sky-200 p-2 rounded text-sky-900 text-[11px]">
+          <strong>Rule 3 & 4 Guarantee:</strong> Inventory is only refilled after this physical receipt verification. Wholesaler khata will be automatically updated with payment due in 7 days.
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button onclick="closeGrnModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded text-xs transition">
+            Cancel
+          </button>
+          <button onclick="confirmGrnRestock()" class="flex-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 px-4 rounded text-xs shadow-sm flex items-center justify-center gap-1 transition">
+            <span>✅</span> <span>Verify & Refill Store Shelf</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direct Quick Refill Modal (1-Click Restock) -->
+  <div id="quickRefillModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+      <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <span>📦</span> <span>Direct Shelf Refill / स्टॉक जोड़ें</span>
+        </div>
+        <button onclick="closeRefillModal()" class="text-white/80 hover:text-white font-bold text-lg">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-700">Selected Product:</label>
+          <div class="font-bold text-slate-900 text-sm mt-0.5" id="refillModalProdName">Fortune Sunlite Refined Oil 1L</div>
+          <div class="text-[11px] text-slate-500">Current Stock: <strong id="refillModalCurrentStock" class="text-rose-600">4 units</strong></div>
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-700">Choose Refill Quantity:</label>
+          <div class="grid grid-cols-3 gap-2 mt-1">
+            <button onclick="setRefillQty(10)" class="btn-refill-preset p-2 border rounded font-bold hover:bg-sky-50 hover:border-sky-500 text-center">+10 units</button>
+            <button onclick="setRefillQty(24)" class="btn-refill-preset p-2 border rounded font-bold bg-sky-50 border-sky-500 text-sky-800 text-center">+24 (Case)</button>
+            <button onclick="setRefillQty(50)" class="btn-refill-preset p-2 border rounded font-bold hover:bg-sky-50 hover:border-sky-500 text-center">+50 units</button>
+          </div>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="text-slate-500">Custom Units:</span>
+            <input type="number" id="customRefillInput" value="24" min="1" class="border rounded p-1 w-20 text-center font-bold text-sm" />
+          </div>
+        </div>
+
+        <button onclick="confirmDirectRefill()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded text-xs shadow-sm flex items-center justify-center gap-1.5 transition">
+          <span>✅</span> <span>Add to Inventory Now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice Copilot Modal Overlay -->
+  <div id="voiceModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+      <div class="bg-gradient-to-r from-sky-700 to-sky-900 text-white px-4 py-3 flex justify-between items-center">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <span>🎙️</span> <span>SHOPOS Voice Business Copilot (Hinglish/Hindi)</span>
+        </div>
+        <button onclick="closeVoiceModal()" class="text-white/80 hover:text-white font-bold text-lg">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <div class="text-xs text-slate-500">Click a quick Hindi question or type your custom query below:</div>
+        
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="askCopilot('Kaunsa product khatam ho raha hai?')" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-full font-bold transition">
+            "Kaunsa stock khatam hai?"
+          </button>
+          <button onclick="askCopilot('Aaj kitni sale hui?')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-full font-medium transition">
+            "Aaj kitni sale hui?"
+          </button>
+          <button onclick="askCopilot('Sabse profitable product kaunsa hai?')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-full font-medium transition">
+            "Sabse profitable product?"
+          </button>
+          <button onclick="askCopilot('Kal kya order karna chahiye?')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-full font-medium transition">
+            "Kal kya order karna chahiye?"
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="copilotQueryInput" placeholder="Type or click query above..." class="flex-1 text-xs border border-slate-300 rounded px-3 py-2 outline-none focus:border-sky-600 font-medium" />
+          <button onclick="askCopilot(document.getElementById('copilotQueryInput').value)" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-1.5 rounded text-xs transition">
+            Ask
+          </button>
+        </div>
+
+        <div id="copilotAnswerArea" class="bg-slate-50 border border-slate-200 rounded p-3 text-xs min-h-[90px] flex flex-col justify-center">
+          <span class="text-slate-400 italic text-center">Click a query above to see live database grounded answer...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Live In-Memory Product Catalogue
+    const PRODUCTS = [
+      { id: 'p1', name: 'Amul Taaza Toned Milk 1L', hindi: 'अमूल ताज़ा दूध १ ली.', price: 72.00, mrp: 74.00, gst: 0, stock: 35, category: 'Dairy' },
+      { id: 'p2', name: 'Fortune Sunlite Refined Oil 1L', hindi: 'फॉर्च्यून रिफाइंड तेल १ ली.', price: 145.00, mrp: 155.00, gst: 5, stock: 4, category: 'Edible Oils', lowStock: true },
+      { id: 'p3', name: 'Aashirvaad Shudh Chakki Atta 5kg', hindi: 'आशीर्वाद चक्की आटा ५ कि.ग्रा.', price: 248.00, mrp: 260.00, gst: 5, stock: 22, category: 'Staples' },
+      { id: 'p4', name: 'Tata Tea Gold 500g', hindi: 'टाटा टी गोल्ड ५०० ग्रा.', price: 320.00, mrp: 340.00, gst: 5, stock: 18, category: 'Beverages' },
+      { id: 'p5', name: 'Parle-G Original Biscuits 800g', hindi: 'पारले-जी बिस्कुट ८०० ग्रा.', price: 75.00, mrp: 80.00, gst: 18, stock: 45, category: 'Snacks' },
+      { id: 'p6', name: 'Maggi 2-Min Masala Noodles 4-Pack', hindi: 'मैगी नूडल्स ४-पैक', price: 60.00, mrp: 65.00, gst: 12, stock: 50, category: 'Instant Food' },
+      { id: 'p7', name: 'Dettol Antiseptic Liquid 250ml', hindi: 'डेटॉल एंटीसेप्टिक २५० मि.ली.', price: 128.00, mrp: 136.00, gst: 12, stock: 16, category: 'Personal Care' },
+      { id: 'p8', name: 'Surf Excel Detergent Powder 1kg', hindi: 'सर्फ एक्सेल १ कि.ग्रा.', price: 138.00, mrp: 145.00, gst: 18, stock: 28, category: 'Cleaning' }
+    ];
+
+    let cart = [];
+    let curLang = 'en';
+    let drawerBal = 2500.00;
+    let pendingGrnPayload = null;
+    let selectedRefillPid = 'p2';
+
+    function renderProducts(items) {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = items.map(p => {
+        const isOut = p.stock <= 0;
+        const isLow = p.stock > 0 && p.stock <= 5;
+        const badgeClass = isOut ? 'bg-rose-100 text-rose-700' : isLow ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
+        const badgeText = isOut ? 'OUT OF STOCK' : `Stock: ${p.stock}${isLow ? ' ⚠️' : ''}`;
+
+        return `
+          <div class="bg-white p-3 rounded-lg border border-slate-200 hover:border-sky-500 hover:shadow-sm transition flex flex-col justify-between">
+            <div onclick="addToCart('${p.id}')" class="cursor-pointer">
+              <div class="font-bold text-xs text-slate-800 leading-tight">${curLang === 'hi' ? p.hindi : p.name}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${p.category}</div>
+              <div class="mt-2 font-black text-slate-900 text-sm">₹${p.price.toFixed(2)}</div>
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-100">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeClass}">
+                ${badgeText}
+              </span>
+              <button onclick="openRefillModal('${p.id}')" class="text-[10px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-1.5 py-0.5 rounded transition">
+                +Refill
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Update banner status
+      updateBanner();
+    }
+
+    function updateBanner() {
+      const oil = PRODUCTS.find(p => p.id === 'p2');
+      const banner = document.getElementById('refillAlertBanner');
+      const badge = document.getElementById('navLowBadge');
+      if (oil && oil.stock <= 5) {
+        banner.style.display = 'flex';
+        document.getElementById('bannerItemText').textContent = `Fortune Sunlite Refined Oil 1L has only ${oil.stock} units remaining (below safety threshold 8).`;
+        badge.style.display = 'inline-block';
+        badge.textContent = `${oil.stock <= 0 ? 'Out of Stock' : '1 Low'}`;
+      } else {
+        banner.style.display = 'none';
+        badge.style.display = 'none';
+      }
+    }
+
+    function filterProducts() {
+      const q = document.getElementById('posSearch').value.toLowerCase().trim();
+      const filtered = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.hindi.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      renderProducts(filtered);
+    }
+
+    function addToCart(pid) {
+      const prod = PRODUCTS.find(p => p.id === pid);
+      if (!prod) return;
+      if (prod.stock <= 0) {
+        alert(`❌ ${prod.name} is OUT OF STOCK!\n\nPlease refill your inventory by clicking "+Refill" or via the SmartBuy tab.`);
+        return;
+      }
+
+      const existing = cart.find(c => c.id === pid);
+      if (existing) {
+        if (existing.qty >= prod.stock) {
+          alert(`Cannot add more than available shelf stock (${prod.stock} units)!`);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ ...prod, qty: 1 });
+      }
+      updateCart();
+    }
+
+    function changeQty(pid, delta) {
+      const item = cart.find(c => c.id === pid);
+      const prod = PRODUCTS.find(p => p.id === pid);
+      if (!item) return;
+
+      if (delta > 0 && item.qty >= prod.stock) {
+        alert(`Cannot exceed available shelf stock (${prod.stock} units)!`);
+        return;
+      }
+
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== pid);
+      updateCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      updateCart();
+    }
+
+    function updateCart() {
+      const container = document.getElementById('cartItems');
+      const countEl = document.getElementById('cartCount');
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      countEl.textContent = totalQty;
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs font-medium">Cart is empty. Click any item on the left to add.</div>`;
+        document.getElementById('txtTaxable').textContent = '₹0.00';
+        document.getElementById('txtGst').textContent = '₹0.00';
+        document.getElementById('txtGrandTotal').textContent = '₹0.00';
+        return;
+      }
+
+      let subtotal = 0;
+      let gstTotal = 0;
+
+      container.innerHTML = cart.map(item => {
+        const lineTotal = item.price * item.qty;
+        const taxable = +(lineTotal / (1 + (item.gst / 100))).toFixed(2);
+        const tax = lineTotal - taxable;
+        subtotal += taxable;
+        gstTotal += tax;
+
+        return `
+          <div class="py-2 flex items-center justify-between text-xs">
+            <div class="flex-1 pr-2">
+              <div class="font-bold text-slate-800">${curLang === 'hi' ? item.hindi : item.name}</div>
+              <div class="text-[10px] text-slate-400">₹${item.price.toFixed(2)} × ${item.qty} (GST ${item.gst}%)</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeQty('${item.id}', -1)" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-center">-</button>
+              <span class="font-bold w-4 text-center">${item.qty}</span>
+              <button onclick="changeQty('${item.id}', 1)" class="w-5 h-5 bg-slate-100 hover:bg-slate-200 rounded font-bold text-center">+</button>
+            </div>
+            <div class="font-black w-16 text-right text-slate-900">₹${lineTotal.toFixed(2)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const grand = subtotal + gstTotal;
+      document.getElementById('txtTaxable').textContent = `₹${subtotal.toFixed(2)}`;
+      document.getElementById('txtGst').textContent = `₹${gstTotal.toFixed(2)}`;
+      document.getElementById('txtGrandTotal').textContent = `₹${grand.toFixed(2)}`;
+    }
+
+    function checkout(mode) {
+      if (cart.length === 0) {
+        alert('Cart is empty!');
+        return;
+      }
+
+      // Deduct inventory reliably (Rule 1)
+      for (const item of cart) {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - item.qty);
+        }
+      }
+
+      const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const invNum = 'INV-STR-20261118-' + Math.floor(1000 + Math.random() * 9000);
+      
+      if (mode === 'CASH') {
+        drawerBal += total;
+        document.getElementById('headerDrawerBal').textContent = `₹${drawerBal.toLocaleString('en-IN')}.00`;
+        document.getElementById('cvExpectedBal').textContent = `₹${drawerBal.toLocaleString('en-IN')}.00`;
+      }
+
+      alert(`✅ BILL ISSUED SUCCESSFULLY!\nInvoice Number: ${invNum}\nPayment Mode: ${mode}\nGrand Total: ₹${total.toFixed(2)}\n\n• Automatic FIFO Inventory Deducted\n• CashVault Updated`);
+      clearCart();
+      renderProducts(PRODUCTS);
+    }
+
+    // ==================== INVENTORY REFILL LOGIC ====================
+
+    // Flow 1: SmartBuy PO & GRN Goods Receipt Restock
+    function startPoDeliveryFlow(pid, prodName, qty, rate, supplier) {
+      pendingGrnPayload = { pid, prodName, qty, rate, supplier };
+      document.getElementById('grnSupplierName').textContent = supplier;
+      document.getElementById('grnProdName').textContent = prodName;
+      document.getElementById('grnQtyDelivered').textContent = `${qty} units delivered`;
+      document.getElementById('grnUnitRate').textContent = `₹${rate.toFixed(2)}`;
+      document.getElementById('grnTotalPayable').textContent = `₹${(qty * rate).toLocaleString('en-IN')}.00`;
+      document.getElementById('grnAcceptedQty').textContent = `+${qty} units`;
+      document.getElementById('grnModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeGrnModal() {
+      document.getElementById('grnModal').classList.replace('flex', 'hidden');
+    }
+
+    function confirmGrnRestock() {
+      if (!pendingGrnPayload) return;
+      const { pid, prodName, qty, rate, supplier } = pendingGrnPayload;
+      const prod = PRODUCTS.find(p => p.id === pid);
+      if (prod) {
+        prod.stock += qty;
+        prod.lowStock = prod.stock <= 5;
+      }
+
+      // Update SmartBuy Table View
+      if (pid === 'p2') {
+        const td = document.getElementById('tdOilStock');
+        if (td) {
+          td.textContent = `${prod.stock} units (HEALTHY)`;
+          td.className = 'p-2.5 font-bold text-emerald-700';
+          document.getElementById('rowOilSmartbuy').className = 'bg-white';
+        }
+      }
+
+      // Add Wholesaler Payable to Khata
+      const khataList = document.getElementById('khataList');
+      if (khataList) {
+        const div = document.createElement('div');
+        div.className = 'p-3 flex justify-between items-center bg-amber-50/50';
+        div.innerHTML = `
+          <div>
+            <div class="font-bold text-slate-900">${supplier} (Wholesaler)</div>
+            <div class="text-slate-500 text-[11px]">Due Date: Nov 25, 2026 • GRN Delivery #WH-9921</div>
+          </div>
+          <div class="font-black text-rose-600 text-sm">₹${(qty * rate).toLocaleString('en-IN')}.00 Payable</div>
+          <button onclick="alert('✅ Payment of ₹${qty * rate} settled to ${supplier}!')" class="bg-slate-800 text-white font-semibold px-2.5 py-1 rounded text-xs hover:bg-slate-700">
+            Settle Khata
+          </button>
+        `;
+        khataList.appendChild(div);
+      }
+
+      closeGrnModal();
+      renderProducts(PRODUCTS);
+
+      alert(`🎉 INVENTORY REFILLED & RESTOCKED SUCCESSFULLY!\n\nProduct: ${prodName}\nAdded to Stock: +${qty} units\nNew Live Shelf Stock: ${prod.stock} units\n\n• Verified via Goods Received Note (GRN)\n• Added to Store FIFO Batch Matrix\n• Wholesaler Khata logged\n\nNow you can return to Counter POS [F2] and bill continuously!`);
+    }
+
+    // Flow 2: Direct Shelf Quick Refill Modal
+    function openRefillModal(pid) {
+      selectedRefillPid = pid;
+      const prod = PRODUCTS.find(p => p.id === pid) || PRODUCTS[1];
+      document.getElementById('refillModalProdName').textContent = prod.name;
+      document.getElementById('refillModalCurrentStock').textContent = `${prod.stock} units`;
+      document.getElementById('customRefillInput').value = 24;
+      document.getElementById('quickRefillModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeRefillModal() {
+      document.getElementById('quickRefillModal').classList.replace('flex', 'hidden');
+    }
+
+    function setRefillQty(qty) {
+      document.getElementById('customRefillInput').value = qty;
+    }
+
+    function confirmDirectRefill() {
+      const qty = parseInt(document.getElementById('customRefillInput').value) || 24;
+      const prod = PRODUCTS.find(p => p.id === selectedRefillPid);
+      if (prod) {
+        prod.stock += qty;
+        prod.lowStock = prod.stock <= 5;
+      }
+      closeRefillModal();
+      renderProducts(PRODUCTS);
+      alert(`✅ INVENTORY REFILLED!\nItem: ${prod.name}\nAdded: +${qty} units\nNew Stock: ${prod.stock} units.`);
+    }
+
+    // CashVault Denomination Calculator
+    function calcDenoms() {
+      const d500 = (parseInt(document.getElementById('d500').value) || 0) * 500;
+      const d200 = (parseInt(document.getElementById('d200').value) || 0) * 200;
+      const d100 = (parseInt(document.getElementById('d100').value) || 0) * 100;
+      const d50 = (parseInt(document.getElementById('d50').value) || 0) * 50;
+      const d20 = (parseInt(document.getElementById('d20').value) || 0) * 20;
+      const d10 = (parseInt(document.getElementById('d10').value) || 0) * 10;
+
+      document.getElementById('tot500').textContent = `₹${d500}`;
+      document.getElementById('tot200').textContent = `₹${d200}`;
+      document.getElementById('tot100').textContent = `₹${d100}`;
+      document.getElementById('tot50').textContent = `₹${d50}`;
+      document.getElementById('tot20').textContent = `₹${d20}`;
+      document.getElementById('tot10').textContent = `₹${d10}`;
+
+      const total = d500 + d200 + d100 + d50 + d20 + d10;
+      document.getElementById('cvPhysicalBal').textContent = `₹${total.toFixed(2)}`;
+      
+      const diff = total - drawerBal;
+      const diffEl = document.getElementById('cvDiff');
+      if (Math.abs(diff) < 0.01) {
+        diffEl.textContent = '₹0.00 (Balanced)';
+        diffEl.className = 'text-emerald-700 font-extrabold';
+      } else {
+        diffEl.textContent = `${diff > 0 ? '+' : ''}₹${diff.toFixed(2)} (Variance)`;
+        diffEl.className = 'text-rose-600 font-extrabold';
+      }
+    }
+
+    // Voice Copilot
+    document.getElementById('btnVoiceModal').onclick = () => document.getElementById('voiceModal').classList.replace('hidden', 'flex');
+    function closeVoiceModal() { document.getElementById('voiceModal').classList.replace('flex', 'hidden'); }
+
+    function askCopilot(query) {
+      document.getElementById('copilotQueryInput').value = query;
+      const area = document.getElementById('copilotAnswerArea');
+      area.innerHTML = '<span class="text-sky-600 font-semibold">Querying live SQL store data...</span>';
+
+      setTimeout(() => {
+        let answer = '';
+        const oilStock = PRODUCTS.find(p => p.id === 'p2').stock;
+
+        if (query.includes('khatam') || query.includes('stock')) {
+          answer = curLang === 'hi'
+            ? `फॉर्च्यून सनलाइट रिफाइंड तेल का स्टॉक कम है (सिर्फ ${oilStock} पैकेट)। ऊपर "+Refill" या SmartBuy से 24 पैकेट तुरंत भरें।`
+            : `Fortune Sunlite Refined Oil is running low (${oilStock} units left). Use "+Refill" or the SmartBuy tab to restock 24 units immediately.`;
+        } else if (query.includes('sale')) {
+          answer = curLang === 'hi'
+            ? 'आज आपकी दुकान पर कुल ₹4,280 की बिक्री हुई है (12 बिल)। (नकद: ₹3,120, UPI: ₹1,160)।'
+            : 'Today\'s total store sales are ₹4,280 across 12 bills. (Cash: ₹3,120, UPI: ₹1,160).';
+        } else if (query.includes('profit')) {
+          answer = curLang === 'hi'
+            ? 'सबसे ज्यादा मुनाफा देने वाला सामान "टाटा टी गोल्ड 500g" है (ग्रॉस मार्जिन: 24.5%)। दुकान का कुल मुनाफा ₹870 है।'
+            : 'Your top profit generator is "Tata Tea Gold 500g" (24.5% margin). Total store gross profit is ₹870.';
+        } else if (query.includes('order')) {
+          answer = curLang === 'hi'
+            ? `विकास एफएमसीजी से 24 पैकेट फॉर्च्यून तेल ऑर्डर करें (सर्वोत्तम लैंडेड रेट: ₹124.00)। अभी दुकान में केवल ${oilStock} पैकेट बचे हैं।`
+            : `Order 24 units of Fortune Oil from Vikas FMCG Wholesale (Best landed cost: ₹124.00). Current stock is only ${oilStock}.`;
+        } else {
+          answer = 'I am your SHOPOS Copilot. Ask about stockouts, refills, sales, profit margins, or supplier dues.';
+        }
+
+        area.innerHTML = `
+          <div class="font-bold text-sky-800 text-xs mb-1">Answer (Verified Store Data):</div>
+          <div class="text-slate-800 font-medium text-xs leading-relaxed">${answer}</div>
+        `;
+
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(answer);
+          u.lang = curLang === 'hi' ? 'hi-IN' : 'en-IN';
+          window.speechSynthesis.speak(u);
+        }
+      }, 350);
+    }
+
+    // Shop Simulator
+    function updateSim() {
+      const pct = parseInt(document.getElementById('simRangePrice').value);
+      document.getElementById('txtSimPrice').textContent = `${pct > 0 ? '+' : ''}${pct}%`;
+      const baseRev = 4280;
+      const baseGp = 870;
+      const mult = 1 + (pct / 100);
+      const newRev = Math.round(baseRev * mult);
+      const newGp = Math.round(baseGp + (baseRev * (pct / 100) * 0.8));
+      const delta = newGp - baseGp;
+
+      document.getElementById('simRev').textContent = `₹${newRev.toLocaleString('en-IN')}`;
+      document.getElementById('simGp').textContent = `₹${newGp.toLocaleString('en-IN')}`;
+      const deltaEl = document.getElementById('simDelta');
+      deltaEl.textContent = `${delta >= 0 ? '+' : ''}₹${delta.toLocaleString('en-IN')}`;
+      deltaEl.className = delta >= 0 ? 'text-base font-extrabold text-emerald-600 mt-1' : 'text-base font-extrabold text-rose-600 mt-1';
+    }
+
+    // Navigation Tabs
+    function switchTab(tabId) {
+      ['counter', 'smartbuy', 'cashvault', 'profit', 'khata', 'simulator'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+      });
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.replace('border-sky-600', 'border-transparent');
+        btn.classList.replace('text-sky-700', 'text-slate-600');
+      });
+      event.currentTarget.classList.replace('border-transparent', 'border-sky-600');
+      event.currentTarget.classList.replace('text-slate-600', 'text-sky-700');
+    }
+
+    // Bilingual Support
+    function setLang(lang) {
+      curLang = lang;
+      document.getElementById('btnEn').className = lang === 'en' ? 'px-2 py-1 rounded bg-white text-sky-700 shadow-sm' : 'px-2 py-1 rounded text-slate-500';
+      document.getElementById('btnHi').className = lang === 'hi' ? 'px-2 py-1 rounded bg-white text-sky-700 shadow-sm' : 'px-2 py-1 rounded text-slate-500';
+      document.getElementById('voiceBtnText').textContent = lang === 'hi' ? 'वॉइस कोपायलट' : 'Voice Copilot';
+      renderProducts(PRODUCTS);
+      updateCart();
+    }
+
+    // Hotkey Support
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F2') { e.preventDefault(); switchTab('counter'); document.getElementById('posSearch').focus(); }
+      if (e.key === 'F4') { e.preventDefault(); checkout('CASH'); }
+      if (e.key === 'F8') { e.preventDefault(); checkout('UPI'); }
+      if (e.key === 'Escape') { clearCart(); closeVoiceModal(); closeGrnModal(); closeRefillModal(); }
+    });
+
+    // Initial render
+    renderProducts(PRODUCTS);
+  </script>
+</body>
+</html>

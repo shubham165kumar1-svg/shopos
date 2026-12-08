@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3 font-sans text-xs">
+    <!-- Top Header Bar -->
+    <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2">
+        <span class="bg-[var(--primary)] text-[var(--primary-foreground)] font-bold px-2 py-0.5 rounded text-[11px]">SHOPOS POS</span>
+        <span class="font-semibold text-[var(--foreground)]">Shree Ganesh Kirana (Live Refill Demo)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-[var(--muted-foreground)] text-[11px]">Drawer: <strong id="wDrawer" class="text-[var(--success)]">₹2,500.00</strong></span>
+        <button id="wLangBtn" onclick="toggleLang()" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-bold text-[10px]">
+          हिन्दी / EN
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Grid (POS Counter on Left, Cart & Voice on Right) -->
+    <div class="grid grid-cols-12 gap-3">
+      <!-- Quick Products Picker (7 cols) -->
+      <div class="col-span-7 space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="font-bold text-[var(--foreground)] text-[11px]">⚡ Tap to Bill or Refill</span>
+          <button onclick="wRefill('p2', 20)" class="text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded shadow-sm flex items-center gap-1 transition">
+            <span>📦</span> <span>Refill Oil (+20)</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5" id="wProdList">
+          <!-- Dynamically Rendered Products -->
+        </div>
+
+        <!-- Quick Voice Copilot Query Bar -->
+        <div class="pt-1 border-t border-[var(--card-border)] space-y-1">
+          <div class="text-[10px] font-bold text-[var(--muted-foreground)]">🎙️ Voice Copilot (Click query):</div>
+          <div class="flex gap-1 overflow-x-auto">
+            <button onclick="wAsk('sale')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px] hover:bg-slate-100 whitespace-nowrap">
+              "Aaj kitni sale hui?"
+            </button>
+            <button onclick="wAsk('order')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px] hover:bg-slate-100 whitespace-nowrap">
+              "Kaunsa stock khatam hai?"
+            </button>
+            <button onclick="wAsk('profit')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px] hover:bg-slate-100 whitespace-nowrap">
+              "Sabse profitable item?"
+            </button>
+          </div>
+          <div id="wCopilotBox" class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-[11px] text-[var(--foreground)] min-h-[36px] flex items-center">
+            <span class="text-[var(--muted-foreground)] italic">Copilot response will appear here...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Cart Pane (5 cols) -->
+      <div class="col-span-5 bg-[var(--card)] p-2.5 rounded border border-[var(--border)] flex flex-col justify-between space-y-2">
+        <div>
+          <div class="flex justify-between items-center pb-1.5 border-b border-[var(--card-border)]">
+            <span class="font-bold text-[var(--foreground)] text-[11px]">🛒 Cart (<span id="wCartCount">0</span>)</span>
+            <button onclick="wClear()" class="text-[10px] text-[var(--error)] font-semibold">Clear</button>
+          </div>
+          <div id="wCartList" class="divide-y divide-[var(--card-border)] py-1 max-h-[110px] overflow-y-auto">
+            <div class="text-center py-4 text-[var(--muted-foreground)] text-[10px]">Cart is empty</div>
+          </div>
+        </div>
+
+        <!-- Cart Total & Actions -->
+        <div class="pt-1.5 border-t border-[var(--card-border)] space-y-1.5">
+          <div class="flex justify-between items-center text-[11px]">
+            <span class="text-[var(--muted-foreground)]">GST & Total:</span>
+            <span id="wGrandTotal" class="font-extrabold text-[var(--primary)] text-sm">₹0.00</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <button onclick="wCheckout('CASH')" class="bg-[var(--success)] text-white font-bold py-1 px-2 rounded text-[10px] text-center hover:opacity-90">
+              💵 Cash (F4)
+            </button>
+            <button onclick="wCheckout('UPI')" class="bg-[var(--primary)] text-white font-bold py-1 px-2 rounded text-[10px] text-center hover:opacity-90">
+              📱 UPI QR (F8)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRODS = {
+      p1: { id: 'p1', nameEn: 'Amul Taaza Milk 1L', nameHi: 'अमूल ताज़ा दूध १ ली.', price: 72.00, gst: 0, stock: 35 },
+      p2: { id: 'p2', nameEn: 'Fortune Refined Oil 1L', nameHi: 'फॉर्च्यून रिफाइंड तेल १ ली.', price: 145.00, gst: 5, stock: 4 },
+      p3: { id: 'p3', nameEn: 'Aashirvaad Atta 5kg', nameHi: 'आशीर्वाद आटा ५ कि.ग्रा.', price: 248.00, gst: 5, stock: 22 },
+      p4: { id: 'p4', nameEn: 'Tata Tea Gold 500g', nameHi: 'टाटा टी गोल्ड ५०० ग्रा.', price: 320.00, gst: 5, stock: 18 }
+    };
+
+    let cart = [];
+    let isHi = false;
+    let drawer = 2500.00;
+
+    function renderProducts() {
+      const list = document.getElementById('wProdList');
+      list.innerHTML = Object.values(PRODS).map(p => {
+        const isOut = p.stock <= 0;
+        const isLow = p.stock > 0 && p.stock <= 5;
+        const badgeClass = isOut ? 'bg-rose-100 text-rose-700' : isLow ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
+        const badgeText = isOut ? 'OUT OF STOCK' : `Stock: ${p.stock}${isLow ? ' ⚠️' : ''}`;
+
+        return `
+          <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
+            <div onclick="wAdd('${p.id}')" class="cursor-pointer">
+              <div class="font-bold text-[var(--foreground)] truncate">${isHi ? p.nameHi : p.nameEn}</div>
+              <div class="font-bold text-[var(--primary)] mt-1">₹${p.price.toFixed(2)}</div>
+            </div>
+            <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-[var(--card-border)]">
+              <span class="text-[9px] font-bold px-1 py-0.5 rounded ${badgeClass}">${badgeText}</span>
+              ${p.stock <= 5 ? `
+                <button onclick="wRefill('${p.id}', 20)" class="text-[9px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 px-1 py-0.5 rounded border border-sky-200">
+                  +Refill
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleLang() {
+      isHi = !isHi;
+      renderProducts();
+      updateCartUI();
+    }
+
+    function wAdd(id) {
+      const p = PRODS[id];
+      if (p.stock <= 0) {
+        alert(`${isHi ? p.nameHi : p.nameEn} is OUT OF STOCK! Click "+Refill" to replenish stock.`);
+        return;
+      }
+      const ex = cart.find(x => x.id === id);
+      if (ex) {
+        if (ex.qty >= p.stock) {
+          alert(`Cannot add more than available stock (${p.stock} units)!`);
+          return;
+        }
+        ex.qty += 1;
+      } else {
+        cart.push({ id, ...p, qty: 1 });
+      }
+      updateCartUI();
+    }
+
+    function wRefill(id, qty) {
+      const p = PRODS[id];
+      p.stock += qty;
+      renderProducts();
+      alert(`✅ INVENTORY REFILLED via SmartBuy!\nItem: ${p.nameEn}\nAdded: +${qty} units\nNew Live Stock: ${p.stock} units\nReady for POS billing!`);
+    }
+
+    function wClear() {
+      cart = [];
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const list = document.getElementById('wCartList');
+      const count = document.getElementById('wCartCount');
+      const grand = document.getElementById('wGrandTotal');
+
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      count.textContent = totalQty;
+
+      if (cart.length === 0) {
+        list.innerHTML = '<div class="text-center py-4 text-[var(--muted-foreground)] text-[10px]">Cart is empty</div>';
+        grand.textContent = '₹0.00';
+        return;
+      }
+
+      let sum = 0;
+      list.innerHTML = cart.map(item => {
+        const line = item.price * item.qty;
+        sum += line;
+        return `
+          <div class="py-1 flex justify-between items-center text-[10px]">
+            <span class="truncate flex-1 font-semibold">${isHi ? item.nameHi : item.nameEn} (×${item.qty})</span>
+            <span class="font-bold text-[var(--foreground)] ml-1">₹${line.toFixed(2)}</span>
+          </div>
+        `;
+      }).join('');
+      grand.textContent = `₹${sum.toFixed(2)}`;
+    }
+
+    function wCheckout(mode) {
+      if (cart.length === 0) {
+        alert('Cart is empty! Click any product to add.');
+        return;
+      }
+      // Deduct inventory
+      for (const item of cart) {
+        PRODS[item.id].stock -= item.qty;
+      }
+      const sum = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      if (mode === 'CASH') {
+        drawer += sum;
+        document.getElementById('wDrawer').textContent = `₹${drawer.toLocaleString('en-IN')}`;
+      }
+      alert(`✅ BILL ISSUED!\nMode: ${mode}\nTotal: ₹${sum.toFixed(2)}\n• Live Stock deducted\n• CashVault updated`);
+      wClear();
+      renderProducts();
+    }
+
+    function wAsk(type) {
+      const box = document.getElementById('wCopilotBox');
+      if (type === 'sale') {
+        box.innerHTML = isHi 
+          ? '<strong>आज की बिक्री:</strong> ₹4,280 (12 बिल) — नकद ₹3,120, UPI ₹1,160।' 
+          : '<strong>Today Sales:</strong> ₹4,280 (12 bills) — Cash: ₹3,120, UPI: ₹1,160.';
+      } else if (type === 'profit') {
+        box.innerHTML = isHi 
+          ? '<strong>सबसे ज्यादा मुनाफा:</strong> टाटा टी गोल्ड 500g (मार्जिन 24.5%)।' 
+          : '<strong>Top Profit Item:</strong> Tata Tea Gold 500g (Margin: 24.5%).';
+      } else if (type === 'order') {
+        const oilStock = PRODS.p2.stock;
+        box.innerHTML = isHi 
+          ? `<strong>स्टॉक स्थिति:</strong> फॉर्च्यून तेल का स्टॉक ${oilStock} बचा है। ऊपर "+Refill" बटन दबाकर तुरंत स्टॉक भरें।` 
+          : `<strong>Stock Status:</strong> Fortune Oil has ${oilStock} units left. Click "+Refill" above to replenish inventory!`;
+      }
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
