@@ -10,7 +10,7 @@ const crypto = require('node:crypto');
 
 const { get, query, run, generateId } = require('./database/db');
 const { createSession, verifyToken, hasPermission, authenticateRequest } = require('./middleware/auth');
-const { hashPassword } = require('./database/seed');
+const { hashPassword, seed } = require('./database/seed');
 
 // Import Modules
 const counter = require('./modules/counter');
@@ -40,6 +40,17 @@ const multistore = require('./modules/innovations/multistore');
 
 const PORT = process.env.PORT || 3000;
 const FRONTEND_DIR = path.join(__dirname, '..', '..', 'frontend', 'public');
+const PROTOTYPE_DIR = path.join(__dirname, '..', '..', 'prototype');
+let seededChecked = false;
+
+function ensureSeeded() {
+    if (seededChecked) return;
+    const row = get('SELECT COUNT(*) AS count FROM users');
+    if (!row || row.count === 0) {
+        seed();
+    }
+    seededChecked = true;
+}
 
 function sendJson(res, statusCode, data) {
     res.writeHead(statusCode, {
@@ -60,6 +71,13 @@ function sendError(res, statusCode, code, message) {
 }
 
 function parseBody(req) {
+    if (req.body !== undefined && req.body !== null) {
+        if (typeof req.body === 'object') return Promise.resolve(req.body);
+        if (typeof req.body === 'string') {
+            try { return Promise.resolve(JSON.parse(req.body)); }
+            catch { return Promise.resolve({ rawBody: req.body }); }
+        }
+    }
     return new Promise((resolve, reject) => {
         let body = '';
         req.on('data', chunk => {
@@ -82,7 +100,7 @@ function parseBody(req) {
     });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
     // Enable CORS preflight
     if (req.method === 'OPTIONS') {
         res.writeHead(204, {
@@ -93,24 +111,38 @@ const server = http.createServer(async (req, res) => {
         return res.end();
     }
 
+    ensureSeeded();
+
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = parsedUrl.pathname;
     const method = req.method;
     const queryParams = Object.fromEntries(parsedUrl.searchParams.entries());
 
     try {
-        // ------------------ STATIC FRONTEND ASSETS ------------------
+        // ------------------ STATIC PROTOTYPE & FRONTEND ASSETS ------------------
         if (!pathname.startsWith('/api/')) {
-            let filePath = path.join(FRONTEND_DIR, pathname === '/' ? 'index.html' : pathname);
-            if (!fs.existsSync(filePath)) {
+            if (pathname === '/prototype' || pathname.startsWith('/prototype/')) {
+                const rel = pathname === '/prototype' || pathname === '/prototype/'
+                    ? 'SHOPOS_INTERACTIVE_PROTOTYPE.html'
+                    : pathname.slice('/prototype/'.length);
+                const protoFile = path.resolve(PROTOTYPE_DIR, rel);
+                if (protoFile.startsWith(path.resolve(PROTOTYPE_DIR)) && fs.existsSync(protoFile) && fs.statSync(protoFile).isFile()) {
+                    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+                    return fs.createReadStream(protoFile).pipe(res);
+                }
+            }
+
+            const relFront = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+            let filePath = path.resolve(FRONTEND_DIR, relFront);
+            if (!filePath.startsWith(path.resolve(FRONTEND_DIR)) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
                 filePath = path.join(FRONTEND_DIR, 'index.html');
             }
             if (fs.existsSync(filePath)) {
                 const ext = path.extname(filePath).toLowerCase();
                 const mimeTypes = {
-                    '.html': 'text/html',
-                    '.css': 'text/css',
-                    '.js': 'application/javascript',
+                    '.html': 'text/html; charset=utf-8',
+                    '.css': 'text/css; charset=utf-8',
+                    '.js': 'application/javascript; charset=utf-8',
                     '.json': 'application/json',
                     '.png': 'image/png',
                     '.svg': 'image/svg+xml'
@@ -550,7 +582,9 @@ const server = http.createServer(async (req, res) => {
         console.error('[SHOPOS SERVER ERROR]', err);
         return sendError(res, 500, 'INTERNAL_ERROR', err.message);
     }
-});
+}
+
+const server = http.createServer(handleRequest);
 
 function startServer(port = PORT) {
     return new Promise((resolve, reject) => {
@@ -568,5 +602,6 @@ if (require.main === module) {
 
 module.exports = {
     server,
-    startServer
+    startServer,
+    handleRequest
 };

@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "SHOPOS — Complete Smart Retail Operating System for Indian SMB Retailers",
   "main": "backend/src/server.js",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "start": "node backend/src/server.js",
     "seed": "node backend/src/database/seed.js",
